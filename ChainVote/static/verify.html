@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainVote · Audit</title>
+<link rel="stylesheet" href="/CSS/style.css">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main>
+  <h1>Public audit</h1>
+  <p class="lead">Your browser downloads the entire ledger and re-checks it itself: every hash, every link, the proof-of-work, every registrar signature, and the tally. Nothing below is taken on trust from the server.</p>
+
+  <div id="banner" class="banner" role="status">Auditing…</div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="card">
+    <h2>Tally (recomputed in your browser)</h2>
+    <div id="tally"></div>
+    <div id="cmp" class="msg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Check your receipt</h2>
+    <label for="rc">Receipt (64 hex characters)</label>
+    <input type="text" id="rc" maxlength="64" spellcheck="false" placeholder="paste your receipt">
+    <button type="button" id="rcBtn">Find in chain</button>
+    <div id="rcMsg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tamper test</h2>
+    <p class="lead">Change one vote inside a <b>local copy</b> of the chain, then run the same audit again. The server's data is not touched.</p>
+    <button type="button" id="tamperBtn" class="danger">Alter a vote in my copy</button>
+    <button type="button" id="resetBtn" class="secondary" disabled>Restore honest copy</button>
+    <div id="tamperMsg" role="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Blocks</h2>
+    <div id="blocks"></div>
+  </section>
+</main>
+<script src="/JS/lib.js"></script>
+<script src="/JS/common.js"></script>
+<script src="/JS/verify.js"></script>
+</body>
+</html>
