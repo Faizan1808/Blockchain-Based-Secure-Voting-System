@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainVote · Cast your vote</title>
+<link rel="stylesheet" href="/CSS/style.css">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main>
+  <h1 id="title">Loading…</h1>
+  <p class="lead"><span id="status"></span> <span id="blurb">Your ballot credential is blind-signed, so nobody (not even the registrar) can link your vote to you.</span></p>
+
+  <section class="card" id="card1">
+    <div class="step"><span class="num" id="num1">1</span><h2>Get your anonymous ballot credential</h2></div>
+    <p class="lead">Enter the voter ID and access code you were given. Your browser creates a random secret token, <b>blinds</b> it, and asks the registrar to sign it. The registrar sees only the blinded value.</p>
+    <form id="authForm" autocomplete="off">
+      <div class="row">
+        <div><label for="vid">Voter ID</label><input type="text" id="vid" required maxlength="32" placeholder="e.g. V001" spellcheck="false"></div>
+        <div><label for="code">Access code</label><input type="password" id="code" required maxlength="20" placeholder="XXXX-XXXX" spellcheck="false"></div>
+      </div>
+      <button type="submit" id="authBtn">Get credential</button>
+    </form>
+    <div id="authMsg" role="status"></div>
+    <details style="margin-top:14px">
+      <summary>I already have a credential (import / export)</summary>
+      <p class="lead" style="margin-top:8px">A credential lets you vote from any device or network, for example to keep the credential request and the vote apart in time or location. <b>Anyone holding it can vote with it, so keep it secret.</b></p>
+      <label for="cred">Credential</label>
+      <textarea id="cred" spellcheck="false" placeholder="token.signature"></textarea>
+      <button type="button" class="secondary" id="importBtn">Use this credential</button>
+      <div id="credMsg" role="status"></div>
+    </details>
+  </section>
+
+  <section class="card locked" id="card2">
+    <div class="step"><span class="num" id="num2">2</span><h2>Choose a candidate and cast your vote</h2></div>
+    <form id="voteForm">
+      <fieldset style="border:0;padding:0;margin:0"><legend class="sr">Candidates</legend>
+        <div class="cands" id="cands"></div>
+      </fieldset>
+      <button type="submit" id="voteBtn" disabled>Cast vote (final)</button>
+    </form>
+    <div id="voteMsg" role="status"></div>
+  </section>
+
+  <section class="card locked" id="card3">
+    <div class="step"><span class="num" id="num3">3</span><h2>Your receipt</h2></div>
+    <p class="lead">Keep this receipt. It is the hash of your vote transaction, and it contains nothing that identifies you. You can check later that it was included in the chain.</p>
+    <div class="mono" id="receipt">—</div>
+    <button type="button" class="secondary" id="checkBtn" disabled>Check status</button>
+    <div id="recMsg" role="status"></div>
+    <p class="lead" style="margin-top:14px">Want proof the final tally is honest? <a href="verify.html">Audit the whole chain in your browser →</a></p>
+  </section>
+</main>
+<script src="/JS/lib.js"></script>
+<script src="/JS/common.js"></script>
+<script src="/JS/vote.js"></script>
+</body>
+</html>
