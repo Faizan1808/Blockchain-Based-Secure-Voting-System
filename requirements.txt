@@ -1,0 +1,2 @@
+# ChainVote uses only the Python standard library (Python 3.8 or later).
+# There are no third-party packages to install.
