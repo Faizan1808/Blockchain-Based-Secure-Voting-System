@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Blockchain voting server: JSON API + static vanilla-JS UI. Standard library only.
 
-    python3 app.py                      # http://127.0.0.1:8000
+    python3 app.py                      # new election on http://127.0.0.1:8000
     python3 app.py --port 9000 --difficulty 4 --data mydata
+    python3 app.py --resume <id>        # back up current state, restore election <id>
 
 Public API                                  Admin API (header X-Admin-Token)
   GET  /api/info      election + counts       GET  /api/admin/voters
@@ -19,6 +20,7 @@ import mimetypes
 import os
 import re
 import secrets
+import socket
 import sys
 import threading
 import time
@@ -194,6 +196,69 @@ def load_admin_token(data_dir):
     return token
 
 
+STATE_FILES = ("chain.json", "registrar_key.json", "voters.json", "admin_token.txt", "demo_voters.txt")
+
+
+def archive_state(data_dir):
+    """Move the saved election into backup-<election id>, so the next start is fresh.
+    Returns the backup folder, or None if there was nothing to move."""
+    found = [n for n in STATE_FILES if os.path.exists(os.path.join(data_dir, n))]
+    if not found:
+        return None
+    # without a readable id (damaged or missing chain.json), name the folder by time
+    backup = os.path.join(data_dir, f"backup-{election_id_in(data_dir) or time.strftime('%Y%m%d-%H%M%S')}")
+    if any(os.path.exists(os.path.join(backup, n)) for n in STATE_FILES):
+        backup += f"-{secrets.token_hex(2)}"  # never overwrite an existing backup
+    os.makedirs(backup, mode=0o700, exist_ok=True)
+    for name in found:
+        os.replace(os.path.join(data_dir, name), os.path.join(backup, name))
+    return backup
+
+
+def election_id_in(folder):
+    """The id of the election saved in `folder`, or None if there is no readable one."""
+    try:
+        with open(os.path.join(folder, "chain.json"), "r", encoding="utf-8") as f:
+            return json.loads(json.load(f)[0]["transactions"][0]["data"])["election_id"]
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def resume_election(data_dir, election_id):
+    """Make `election_id` the current election again. The election it replaces is backed up.
+    Raises ValueError, before moving anything, if no saved election has that id."""
+    if election_id_in(data_dir) == election_id:
+        return
+    saved = {}  # id -> backup folder
+    if os.path.isdir(data_dir):
+        for name in sorted(os.listdir(data_dir)):
+            folder = os.path.join(data_dir, name)
+            found = election_id_in(folder) if name.startswith("backup-") else None
+            if found and os.path.isfile(os.path.join(folder, "registrar_key.json")):
+                saved[found] = folder
+    if election_id not in saved:
+        listing = "".join(f"\n  {i}  ({os.path.basename(f)})" for i, f in saved.items())
+        raise ValueError(f"No saved election with id {election_id!r}." +
+                         (f" Saved elections:{listing}" if saved else " There are no saved elections."))
+    archive_state(data_dir)
+    source = saved[election_id]
+    for name in STATE_FILES:
+        if os.path.exists(os.path.join(source, name)):
+            os.replace(os.path.join(source, name), os.path.join(data_dir, name))
+    if not os.listdir(source):
+        os.rmdir(source)
+
+
+def require_free_port(host, port):
+    """Exit if the port is taken, so a second start cannot move a running server's files."""
+    with socket.socket() as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind((host, port))
+        except OSError as e:
+            sys.exit(f"Cannot use {host}:{port} ({e.strerror}). Is the server already running?")
+
+
 def start_miner(node, interval):
     """Mine queued votes in batches. Batching + sorting by hash hides voting order."""
     def loop():
@@ -217,7 +282,20 @@ def main():
     ap.add_argument("--data", default=os.path.join(BASE, "data"))
     ap.add_argument("--difficulty", type=int, default=3, help="leading zero hex digits required (0-8)")
     ap.add_argument("--mine-interval", type=float, default=5.0, help="seconds between automatic blocks")
+    ap.add_argument("--resume", metavar="ID",
+                       help="restore a previous election by its id; the current one is backed up")
     args = ap.parse_args()
+
+    require_free_port(args.host, args.port)
+    if args.resume:
+        try:
+            resume_election(args.data, args.resume)
+        except ValueError as e:
+            sys.exit(str(e))
+    else:  # every plain start is a new election
+        backup = archive_state(args.data)
+        if backup:
+            print(f"Previous election moved to {backup}", flush=True)
 
     first_run = not os.path.exists(os.path.join(args.data, "registrar_key.json"))
     if first_run:
@@ -226,7 +304,8 @@ def main():
     token = load_admin_token(args.data)
     start_miner(node, args.mine_interval)
     server = build_server(args.host, args.port, node, token)
-    print(f"\n  Voting UI : http://{args.host}:{args.port}/")
+    print(f"\n  Election  : {node.info()['election_id']}  ({node.info()['title']})")
+    print(f"  Voting UI : http://{args.host}:{args.port}/")
     print(f"  Audit     : http://{args.host}:{args.port}/verify")
     print(f"  Admin     : http://{args.host}:{args.port}/admin")
     print(f"  Admin token (also in {os.path.join(args.data, 'admin_token.txt')}): {token}")

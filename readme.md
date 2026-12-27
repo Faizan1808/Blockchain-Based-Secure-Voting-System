@@ -85,7 +85,7 @@ The exact names and placement of frontend assets should match the paths referenc
 
 ## Requirements
 
-- Python 3.9 or later is recommended.
+- Python 3.8 or later. Tested with Python 3.14.6.
 - A modern browser with JavaScript and the Web Crypto API enabled.
 - No third-party Python packages are required by the current standard-library server implementation.
 
@@ -99,37 +99,56 @@ python3 --version
 
 1. Clone or download the project and open a terminal in the project directory (the directory containing `app.py`).
 
-2. Start the server:
+2. There is nothing to install. `requirements.txt` lists no third-party packages, because the server uses only the Python standard library.
+
+3. Start the server:
 
 ```bash
 python3 app.py
 ```
 
-3. Open the application in your browser:
+Starting takes a few seconds. It creates a registrar key, an election, an admin token and ten demo voters (`V001` to `V010`).
 
-```text
-http://127.0.0.1:8000
+4. Get your login details from the data directory:
+
+- Voter IDs and access codes: `data/demo_voters.txt`
+- Admin token: `data/admin_token.txt` (also printed in the terminal)
+
+5. Open the pages in your browser:
+
+| Page | Address |
+|---|---|
+| Vote | `http://127.0.0.1:8000/` |
+| Admin | `http://127.0.0.1:8000/admin` |
+| Audit | `http://127.0.0.1:8000/verify` |
+
+On the audit page, only the receipt lookup works at present. The browser audit and the tamper test are not implemented yet.
+
+Press `Ctrl+C` to stop the server.
+
+Every start without `--resume` creates a new election, with a new registrar key, admin token and demo voters. The previous election is moved to `data/backup-<election-id>/`. Voters you added yourself are not carried over.
+
+The server keeps its state in `data/`, which git ignores.
+
+### Resume a previous election
+
+Each election has an id of 16 characters. The server prints it when it starts. Stop the running server, then run:
+
+```bash
+python3 app.py --resume <election-id>
 ```
 
-4. Open the administrator interface:
+To continue an election after a restart, resume it with its id. The current election is moved to a backup folder, and the chosen one is restored with its votes, voters, keys and admin token. If the id is not found, the command lists the saved ids and changes nothing.
 
-```text
-http://127.0.0.1:8000/admin
-```
+An election replaced from the admin page is not backed up, so it cannot be resumed.
 
-5. Open the public audit interface:
-
-```text
-http://127.0.0.1:8000/verify
-```
-
-To use a different port, mining difficulty, or data directory, pass the corresponding command-line options:
+To change the port, the mining difficulty or the data directory:
 
 ```bash
 python3 app.py --port 9000 --difficulty 4 --data mydata
 ```
 
-The default command-line example in the source uses port `8000`. Keep the terminal running while using the application. Press `Ctrl+C` to stop the server.
+A resumed election keeps its own difficulty.
 
 ## Using the application
 
