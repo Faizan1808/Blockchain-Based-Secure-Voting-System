@@ -26,7 +26,7 @@
     const have = !!cred && open;
     lock($('#card2'), !have);
     $('#voteBtn').disabled = !have || !!receiptHash;
-    $('#num1').classList.toggle('done', !!cred);
+    // $('#num1').classList.toggle('done', !!cred);
     if (!open) msg($('#authMsg'), 'warn', 'Voting is closed. You can still audit the result.');
   }
 
@@ -96,6 +96,42 @@
   });
 
 
+const credentialChoice = document.getElementById("credentialChoice");
+
+const existingCredentialSection =
+  document.getElementById("existingCredentialSection");
+
+const voterDetailsSection =
+  document.getElementById("voterDetailsSection");
+
+document.getElementById("existingCredentialBtn")
+  .addEventListener("click", () => {
+    credentialChoice.hidden = true;
+    existingCredentialSection.hidden = false;
+  });
+
+document.getElementById("voterDetailsBtn")
+  .addEventListener("click", () => {
+    credentialChoice.hidden = true;
+    voterDetailsSection.hidden = false;
+  });
+
+document.getElementById("backCredentialBtn")
+  .addEventListener("click", () => {
+    existingCredentialSection.hidden = true;
+    credentialChoice.hidden = false;
+  });
+
+document.getElementById("backVoterBtn")
+  .addEventListener("click", () => {
+    voterDetailsSection.hidden = true;
+    credentialChoice.hidden = false;
+  });
+
+console.log("Auth button:", document.getElementById("authBtn"));
+console.log("Election title:", document.getElementById("title"));
+console.log("Election status:", document.getElementById("status"));
+console.log("Candidates:", document.getElementById("cands"));
   /* ---- step 2: cast vote ---- */
   let receiptHash = null;
 
