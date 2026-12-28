@@ -12,7 +12,7 @@
   <h1 id="title">Loading…</h1>
   <p class="lead"><span id="status"></span> <span id="blurb">Your ballot credential is blind-signed, so nobody (not even the registrar) can link your vote to you.</span></p>
 
-  <section class="card" id="card1">
+  <!-- <section class="card" id="card1">
     <div class="step"><span class="num" id="num1">1</span><h2>Get your anonymous ballot credential</h2></div>
     <p class="lead">Enter the voter ID and access code you were given. Your browser creates a random secret token, <b>blinds</b> it, and asks the registrar to sign it. The registrar sees only the blinded value.</p>
     <form id="authForm" autocomplete="off">
@@ -28,10 +28,102 @@
       <p class="lead" style="margin-top:8px">A credential lets you vote from any device or network, for example to keep the credential request and the vote apart in time or location. <b>Anyone holding it can vote with it, so keep it secret.</b></p>
       <label for="cred">Credential</label>
       <textarea id="cred" spellcheck="false" placeholder="token.signature"></textarea>
-      <button type="button" id="importBtn">Use this credential</button>
+      <button type="button" class="secondary" id="importBtn">Use this credential</button>
       <div id="credMsg" role="status"></div>
     </details>
-  </section>
+  </section> -->
+
+
+<section class="card" id="card1">
+
+  <div id="credentialChoice">
+    <div class="step">
+      <span class="num">1</span>
+      <h2>How would you like to continue?</h2>
+    </div>
+
+    <p class="lead">
+      Select the credentials you already have.
+    </p>
+
+    <div class="access-options">
+
+      <button type="button" id="existingCredentialBtn">
+        I have a credential
+      </button>
+
+      <button type="button" class="secondary" id="voterDetailsBtn">
+        I have Voter ID and Access Code
+      </button>
+
+    </div>
+  </div>
+
+  <!-- EXISTING CREDENTIAL -->
+  <div id="existingCredentialSection" hidden>
+    <div class="step">
+      <span class="num">1</span>
+      <h2>Import your credential</h2>
+    </div>
+
+    <p class="lead">
+      Enter your anonymous ballot credential to continue voting.
+      Keep this credential private.
+    </p>
+
+    <label for="cred">Anonymous credential</label>
+    <textarea id="cred" spellcheck="false"
+      placeholder="token.signature"></textarea>
+
+    <button type="button" id="importBtn">
+      Use this credential
+    </button>
+
+    <div id="credMsg" role="status"></div>
+
+    <button type="button" class="secondary" id="backCredentialBtn">
+      ← Go back
+    </button>
+  </div>
+
+  <!-- VOTER ID AND ACCESS CODE -->
+  <div id="voterDetailsSection" hidden>
+    <div class="step">
+      <span class="num" id="num1">1</span>
+      <h2>Get your anonymous ballot credential</h2>
+    </div>
+
+    <p class="lead">
+      Enter your registered Voter ID and Access Code.
+      Your browser will create a random secret token,
+      blind it, and request a registrar signature.
+    </p>
+
+    <form id="authForm" autocomplete="off">
+
+      <label for="vid">Voter ID</label>
+      <input type="text" id="vid" required
+        maxlength="32" placeholder="e.g. V001">
+
+      <label for="code">Access Code</label>
+      <input type="password" id="code" required
+        maxlength="20" placeholder="XXXX-XXXX">
+
+      <button type="submit" id="authBtn">
+        Get credential
+      </button>
+
+    </form>
+
+    <div id="authMsg" role="status"></div>
+
+    <button type="button" class="secondary" id="backVoterBtn">
+      ← Go back
+    </button>
+  </div>
+
+</section>
+
 
   <section class="card locked" id="card2">
     <div class="step"><span class="num" id="num2">2</span><h2>Choose a candidate and cast your vote</h2></div>
@@ -48,7 +140,7 @@
     <div class="step"><span class="num" id="num3">3</span><h2>Your receipt</h2></div>
     <p class="lead">Keep this receipt. It is the hash of your vote transaction, and it contains nothing that identifies you. You can check later that it was included in the chain.</p>
     <div class="mono" id="receipt">—</div>
-    <button type="button" id="checkBtn" disabled>Check status</button>
+    <button type="button" class="secondary" id="checkBtn" disabled>Check status</button>
     <div id="recMsg" role="status"></div>
     <p class="lead" style="margin-top:14px">Want proof the final tally is honest? <a href="verify.html">Audit the whole chain in your browser →</a></p>
   </section>

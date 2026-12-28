@@ -96,7 +96,29 @@
     
   });
 
+  // Credential selection buttons
+$('#existingCredentialBtn').addEventListener('click', () => {
+  $('#credentialChoice').hidden = true;
+  $('#existingCredentialSection').hidden = false;
+  $('#voterDetailsSection').hidden = true;
+});
 
+$('#voterDetailsBtn').addEventListener('click', () => {
+  $('#credentialChoice').hidden = true;
+  $('#existingCredentialSection').hidden = true;
+  $('#voterDetailsSection').hidden = false;
+});
+
+// Back buttons
+$('#backCredentialBtn').addEventListener('click', () => {
+  $('#existingCredentialSection').hidden = true;
+  $('#credentialChoice').hidden = false;
+});
+
+$('#backVoterBtn').addEventListener('click', () => {
+  $('#voterDetailsSection').hidden = true;
+  $('#credentialChoice').hidden = false;
+});
   /* ---- step 2: cast vote ---- */
   let receiptHash = null;
   let votedToken = null; // the token the receipt belongs to
